@@ -1880,7 +1880,7 @@
     // MODE 5: CONTEXT CLOZE (TILE BUILDER + TYPING)
     // =========================================================================
     function initClozeGame(stage, words) {
-      sessionState = { items: shuffle(words), idx: 0, score: 0, inputMode: 'tiles', built: [] };
+      sessionState = { items: shuffle(words), idx: 0, score: 0, inputMode: 'tiles', built: [], hintShown: false };
       renderClozeStep(stage);
     }
 
@@ -1951,9 +1951,10 @@
 
           <div class="quiz-prompt-card">
             <div class="cloze-sentence">${esc(masked).replace('_____', '<span class="cloze-blank" id="clozeSlot">?</span>')}</div>
-            <div style="font-size:16px;font-weight:700;color:var(--purple);margin-top:8px;">Подсказка: ${esc(item.ru)}</div>
-            <div style="margin-top:8px;">
-              <button class="btn btn-sm" id="clHintAudio">🔊 Подсказать произношение</button>
+            <div id="clHintText" style="font-size:16px;font-weight:700;color:var(--purple);margin-top:8px;${s.hintShown ? '' : 'display:none;'}">Подсказка: ${esc(item.ru)}</div>
+            <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="clHintBtn" type="button" style="${s.hintShown ? 'display:none;' : ''}">💡 Подсказка</button>
+              <button class="btn btn-sm" id="clHintAudio" type="button">🔊 Подсказать произношение</button>
             </div>
           </div>
 
@@ -1980,6 +1981,11 @@
 
       document.getElementById('clModeTiles').onclick = () => { s.inputMode = 'tiles'; renderClozeStep(stage); };
       document.getElementById('clModeType').onclick = () => { s.inputMode = 'type'; renderClozeStep(stage); };
+      document.getElementById('clHintBtn').onclick = () => {
+        s.hintShown = true;
+        document.getElementById('clHintText').style.display = '';
+        document.getElementById('clHintBtn').style.display = 'none';
+      };
       document.getElementById('clHintAudio').onclick = () => speakText(item.word, 0.85);
 
       const updateSlots = () => {
@@ -2030,7 +2036,7 @@
           s.score++;
           recordSrs(item, 2);
           fb.innerHTML = `<div style="color:var(--green);font-weight:800;">✅ Верно! ${esc(item.word)} · ${esc(item.ipa)}</div>${item.exRu ? `<div style="font-size:13px;color:var(--muted);margin-top:4px;">${esc(item.exRu)}</div>` : ''}`;
-          setTimeout(() => { s.idx++; renderClozeStep(stage); }, 1400);
+          setTimeout(() => { s.idx++; s.hintShown = false; renderClozeStep(stage); }, 1400);
         } else {
           playTone('err');
           recordSrs(item, 0);
@@ -2039,7 +2045,7 @@
             ${item.exRu ? `<div style="font-size:13px;color:var(--muted);margin-bottom:8px;">${esc(item.exRu)}</div>` : ''}
             <button class="btn btn-sm btn-primary" id="clNextManual">Дальше →</button>
           `;
-          document.getElementById('clNextManual').onclick = () => { s.idx++; renderClozeStep(stage); };
+          document.getElementById('clNextManual').onclick = () => { s.idx++; s.hintShown = false; renderClozeStep(stage); };
         }
       };
 
